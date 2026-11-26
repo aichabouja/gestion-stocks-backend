@@ -35,10 +35,10 @@ class ProfileController extends Controller
 
         $data = $request->validate([
             'currentPassword' => 'required|string',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:7',
         ], [
             'required' => 'Veuillez remplir tous les champs.',
-            'password.min' => 'Le nouveau mot de passe doit contenir au moins 6 caractères.',
+            'password.min' => 'Le nouveau mot de passe doit contenir au moins 7 caractères.',
         ]);
 
         if (! Hash::check($data['currentPassword'], $user->password)) {

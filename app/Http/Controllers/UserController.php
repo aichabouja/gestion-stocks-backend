@@ -14,7 +14,7 @@ class UserController extends Controller
         'username.unique' => "Ce nom d'utilisateur est déjà utilisé.",
         'email.unique' => 'Cette adresse email est déjà utilisée.',
         'email.email' => 'Veuillez saisir une adresse email valide.',
-        'password.min' => 'Le mot de passe doit contenir au moins 6 caractères.',
+        'password.min' => 'Le mot de passe doit contenir au moins 7 caractères.',
     ];
 
     public function index()
@@ -25,13 +25,15 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'nullable|string|max:255',
             'username' => 'required|string|max:100|unique:users',
             'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:7',
             'role' => ['required', Rule::in(['Administrateur', 'Gestionnaire'])],
             'status' => ['required', Rule::in(['Actif', 'Inactif'])],
         ], $this->messages);
+
+        $data['name'] = $data['name'] ?? $data['username'];
 
         $user = User::create($data);
 
@@ -41,10 +43,10 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'nullable|string|max:255',
             'username' => ['required', 'string', 'max:100', Rule::unique('users')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:7',
             'role' => ['required', Rule::in(['Administrateur', 'Gestionnaire'])],
             'status' => ['required', Rule::in(['Actif', 'Inactif'])],
         ], $this->messages);
@@ -59,6 +61,8 @@ class UserController extends Controller
         if (empty($data['password'])) {
             unset($data['password']);
         }
+
+        $data['name'] = $data['name'] ?? $user->name;
 
         $user->update($data);
 
